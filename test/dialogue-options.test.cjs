@@ -701,7 +701,7 @@ test('a recovery email code opens the password form without an existing browser 
     async verifyOtp(input) {
       assert.equal(input.email,user.email);
       assert.equal(input.type,'recovery');
-      return input.token==='123456'?{data:{session:{user}}}:{error:{status:403}};
+      return input.token==='01234567'?{data:{session:{user}}}:{error:{status:403}};
     }
   });
   recovery.actions.load();
@@ -710,7 +710,7 @@ test('a recovery email code opens the password form without an existing browser 
   const form={matches:selector=>selector==='[data-recovery-code]',fields:{email:user.email,token:'654321'},elements:{token:{}}};
   await recovery.actions.submit({target:form,preventDefault(){}});
   assert.match(recovery.notices.at(-1),/无效或已过期/);
-  form.fields.token='123456';
+  form.fields.token='01234567';
   await recovery.actions.submit({target:form,preventDefault(){}});
   assert.match(recovery.shown.at(-1).innerHTML,/保存新密码/);
 });
