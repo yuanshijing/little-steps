@@ -342,10 +342,10 @@
           <button class="secondary" type="button" data-back-to-login>返回登录</button></div>
         </form>
         <p class="subtle" data-recovery-hint hidden>请在同一浏览器打开新邮件里的重置链接。</p>
-        <details class="reminder-details" data-recovery-entry hidden><summary>邮件里有六位验证码？</summary>
+        <details class="reminder-details" data-recovery-entry hidden><summary>输入邮件验证码</summary>
           <form data-recovery-code method="post">
             <label class="planet-login-field">登录邮箱<input class="field" type="email" name="email" required autocomplete="username"></label>
-            <label class="planet-login-field">邮件验证码<input class="field" name="token" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+            <label class="planet-login-field">邮件验证码<input class="field" name="token" required inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="one-time-code"></label>
             <button class="secondary small" type="submit">验证并设置新密码</button>
           </form>
         </details></div></div>`;
@@ -448,7 +448,7 @@
           const fields=new FormData(form);
           const email=String(fields.get('email')??'').trim();
           const token=String(fields.get('token')??'').trim();
-          if(!email || !/^[0-9]{6}$/.test(token))return toast('请输入登录邮箱和邮件里的六位验证码。');
+          if(!email || !/^[0-9]{6,10}$/.test(token))return toast('请输入登录邮箱和邮件里的完整验证码。');
           passwordBusy=true;
           try {
             const {data,error}=await client.auth.verifyOtp({email,token,type:'recovery'});
