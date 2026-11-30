@@ -227,8 +227,10 @@
         <p class="subtle">到点提醒会响。你回复后的引导消息保持静音。首次使用时，可点击试听开启网页播放。</p>
         <label><input type="checkbox" name="sound" ${v.settings.sound ? 'checked' : ''}> 播放任务完成奖励音</label>
         <div class="controls">${btn('soundDemo','试听撒星星音效','normal')}</div>
-        <details class="reminder-details"><summary>积分和进阶条件</summary><div class="cols">${Object.entries(levelName).map(([key,label]) => number(key,label,v.settings[key],1,1000)).join('')}</div></details>
-        <button class="primary">保存音效和奖励设置</button></form>`) +
+        <button class="primary">保存音效设置</button></form>`) +
+        card('积分与进阶条件', `<form data-v1-form="rewards">
+        <div class="cols">${Object.entries(levelName).map(([key,label]) => number(key,label,v.settings[key],1,1000)).join('')}</div>
+        <button class="primary">保存积分与进阶条件</button></form>`) +
         ((trial || api || publicModel) ? card('模型连接', `<p>${esc(modelStatus)}</p>${usingTrial() ? '<p class="subtle">当前使用试用额度，也可以连接自己的密钥。</p>' : ''}
           ${publicModel?.status().enabled ? btn('disconnectModel','断开个人 DeepSeek') : api && modelEnabled ? btn('connection','测试已配置模型') : ''}
           <form method="post" data-v1-form="deepseek" autocomplete="off"><label>DeepSeek API Key
@@ -589,12 +591,19 @@
     });
     function configureRewards(data) {
       const s = vNow().settings;
-      if (Number(data.advanced) < Number(data.basic)) return toast('进阶总积分至少等于完成积分');
+      if (Number(data.advanced) < Number(data.basic)) {
+        toast('进阶总积分至少等于完成积分');
+        return false;
+      }
       for (const key of Object.keys(levelName)) s[key] = P.bounded(data[key],1,1000,s[key]);
+      toast('积分与进阶条件已保存');
+    }
+    function configureSounds(data) {
+      const s = vNow().settings;
       s.sound = Boolean(data.sound);
       s.reminderSound = Boolean(data.reminderSound);
       s.volume = P.bounded(data.volume,0,200,125);
-      toast('奖励设置已保存');
+      toast('音效设置已保存');
     }
     function voiceButton(id) {
       const active=speechSession?.id===id;
@@ -1029,7 +1038,10 @@
           case 'schedule':
             if (configureSchedule(data) === false) return;
             break;
-          case 'settings': configureRewards(data); break;
+          case 'settings': configureSounds(data); break;
+          case 'rewards':
+            if (configureRewards(data) === false) return;
+            break;
           case 'chat': {
             const writingReview=Boolean(V.activeReview(v));
             const text=P.clean(data.message,500);
