@@ -196,7 +196,7 @@
         `<div class="v1-line">${badge(stars.find(star => star[0] === entry.name))}<span><b>${entry.name}</b> · ${entry.label}</span><time datetime="${entry.day}">${localDate(entry.day)}</time></div>`).join('')
         : '<p class="subtle">完成并记录一个行动后，这里就会留下第一颗星。</p>'}
       ${Object.keys(v.achievements).length ? '<h3>已解锁成就</h3><p>' + Object.keys(v.achievements).map(esc).join(' · ') + '</p>' : ''}</section>
-      ${morningQuotes}${rewardChart(state,entries,period,anchor)}`;
+      ${rewardChart(state,entries,period,anchor)}${morningQuotes}`;
   }
   return { collection, pointsByDay, rewardStatistics, reminders, reminderStatus, sky };
 });
