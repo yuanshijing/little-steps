@@ -259,8 +259,11 @@ test('statistics: daily, ISO weeks and months use recorded earnings without dupl
   assert.match(chart,/id="reward-value-points-2026-11-26" hidden>50 积分<\/span>/);
   assert.match(chart,/id="reward-value-stars-2026-11-26" hidden>1 颗<\/span>/);
   assert.equal((chart.match(/data-act="reward-value"/g)??[]).length,14);
-  assert.ok(chart.indexOf('最近点亮')<chart.indexOf('积分统计'));
+  assert.doesNotMatch(chart,/最近点亮/);
+  assert.ok(chart.indexOf('积分规则')<chart.indexOf('获得记录'));
   assert.ok(chart.indexOf('积分统计')<chart.indexOf('class="star-grid"'));
+  assert.ok(chart.indexOf('class="star-grid"')<chart.indexOf('id="achievement-title"'));
+  assert.equal((chart.match(/class="star-tile color-achievement"/g)??[]).length,8);
 });
 test('stats: legacy and newly recorded points are counted once and the chart is empty before earnings',()=>{
   const x=start('pm');
