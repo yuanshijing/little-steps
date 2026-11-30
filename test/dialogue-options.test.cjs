@@ -261,8 +261,9 @@ test('statistics: daily, ISO weeks and months use recorded earnings without dupl
   assert.equal((chart.match(/data-act="reward-value"/g)??[]).length,14);
   assert.doesNotMatch(chart,/最近点亮/);
   assert.ok(chart.indexOf('积分规则')<chart.indexOf('获得记录'));
-  assert.ok(chart.indexOf('积分统计')<chart.indexOf('class="star-grid"'));
-  assert.ok(chart.indexOf('class="star-grid"')<chart.indexOf('id="achievement-title"'));
+  const sections=['积分统计','id="achievement-title"','每项成就奖励一次积分','class="star-tile color-sunrise"','class="star-tile color-achievement"'];
+  const positions=sections.map(section=>chart.indexOf(section));
+  assert.ok(positions.every((position,index)=>position>=0&&(!index||position>positions[index-1])));
   assert.equal((chart.match(/class="star-tile color-achievement"/g)??[]).length,8);
 });
 test('stats: legacy and newly recorded points are counted once and the chart is empty before earnings',()=>{
