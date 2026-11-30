@@ -38,7 +38,7 @@
     ['brief','简洁指令','少说一点，直接给出下一步。'],
   ];
 
-  const routes = {chat:'v1', schedule:'plan', review:'v1review', library:'v1stars', ideas:'v1ideas'};
+  const routes = {chat:'v1', schedule:'plan', review:'v1review', ideas:'v1ideas'};
   function mount({ state: getState, page, save, render, go, toast, syncPanel }) {
     const vNow = () => V.init(getState());
     const date = () => P.dateKey();
@@ -218,6 +218,7 @@
             <span><strong>${label}</strong><small>${description}</small></span>
           </label>`).join('')}</div>`) +
         coachGuideSettings() + memorySettings(v)) +
+        morningQuoteSettings(v) +
         card('提醒与奖励音效', `<form data-v1-form="settings">
         <label>总音量 <output id="v1-volume-value">${Math.round(volumeScale(v.settings.volume)*100)}%</output>
         <input class="field" type="range" name="volume" min="0" max="200" step="5" value="${Math.round(volumeScale(v.settings.volume)*100)}" aria-label="总音量"></label>
@@ -388,7 +389,7 @@
         ${reviewBlock('下周可试',`<p>${esc(report.suggested.join('；') || '先记录一次真实的中断和恢复过程。')}</p>`)}
         </div>`) + '</div>';
     }
-    function libraryPage(v) {
+    function morningQuoteSettings(v) {
       const current = V.chooseQuote(v, date());
       const nextWeek = P.shiftDate(V.monday(date()),7);
       const all = [...V.catalog.quotes,...v.customQuotes];
@@ -433,7 +434,7 @@
     }
     function screen(section) {
       const v = vNow();
-      return ({chat:chatPage,schedule:schedulePage,settings:settingsPage,review:reviewPage,library:libraryPage,ideas:ideasPage}[section])(v);
+      return ({chat:chatPage,schedule:schedulePage,settings:settingsPage,review:reviewPage,ideas:ideasPage}[section])(v);
     }
     function paint() {
       const inputs=['v1-input','v1-reflection','v1-idea'];

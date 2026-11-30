@@ -187,7 +187,7 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
   P.write({setItem:(key,value)=>storage.set(key,value)},state);
   const window={Planet:P,PlanetV1:V,PlanetScheduler:S,PlanetDashboard:D,
     PlanetV1View:{mount(options){getState.read=options.state;return {
-      screen:section=>({schedule:'<h2>主动提醒任务</h2>',library:'<details id="quote-library"><summary>语录库</summary></details>'})[section] ?? '',
+      screen:section=>section==='schedule' ? '<h2>主动提醒任务</h2>' : '',
       clock(){},tick(){},cancelSpeech(){},playCompletionSound(){}};}},
     addEventListener(){},scrollTo(){}};
   const document={getElementById:id=>fields[id]??null,querySelectorAll:()=>[],
@@ -231,7 +231,8 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
   assert.match(index,/<button[^>]*class="stars" data-act="page" data-target="v1stars"/);
   await click({act:'page',target:'v1stars'});
   assert.equal(fields.pagetitle.textContent,'星空收藏');
-  assert.match(fields.view.innerHTML,/积分规则[\s\S]*<details id="quote-library"><summary>语录库<\/summary>/);
+  assert.match(fields.view.innerHTML,/积分规则/);
+  assert.doesNotMatch(fields.view.innerHTML,/晨间语录|语录库/);
   fields['focus-display']={};
   fields['focus-mode']={};
   fields['focus-duration']={setAttribute(){}};

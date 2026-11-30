@@ -418,7 +418,7 @@ test(page+' dictation uses the same microphone, fills the right field and never 
 test('coach styles are visible and task controls are on their own pages',()=>{
   const x=start('pm'),ui=mount(x.state,undefined,false);
   const settings=ui.markup('settings');
-  const order=['账号与设置同步','智能体设定','教练风格','长期指导原则','长期记忆','提醒与奖励音效'].map(label=>settings.search(new RegExp('>'+label+'</h[23]>')));
+  const order=['账号与设置同步','智能体设定','教练风格','长期指导原则','长期记忆','本周晨间语录','管理语录','提醒与奖励音效'].map(label=>settings.search(new RegExp('>'+label+'</h[23]>')));
   assert.ok(order.every((position,index)=>position>=0&&(!index||position>order[index-1])));
   assert.equal((settings.match(/data-coach-style/g)??[]).length,3);
   assert.doesNotMatch(settings,/管理已有的自定义任务|明日重点默认提示时间|昵称/);
@@ -433,6 +433,7 @@ test('coach styles are visible and task controls are on their own pages',()=>{
   assert.doesNotMatch(ui.markup('review'),/保存时间/);
   assert.match(ui.markup('review'),/<span class="weekly-record-title">/);
   assert.match(settings,/>智能体设定<\/h2>(?:<section class="agent-setting"[^>]*>[\s\S]*?<\/section>){3}<\/section>/);
+  assert.match(settings,/<details id="quote-library" class="reminder-details quote-library"><summary class="secondary small">语录库<\/summary>/);
   assert.doesNotMatch(ui.markup('review'),/查看长期记忆/);
   assert.ok(settings.indexOf('DeepSeek API Key')>=0);
   assert.ok(settings.indexOf('DeepSeek API Key')<settings.indexOf('本地数据'));

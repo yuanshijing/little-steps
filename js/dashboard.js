@@ -175,7 +175,7 @@
       ${rows.every(row=>!row.points&&!row.stars)?'<p class="subtle">这段时间还没有获得记录。</p>':''}
       </section>`;
   }
-  function sky(state, period='day', anchor=P.dateKey(), morningQuotes='') {
+  function sky(state, period='day', anchor=P.dateKey()) {
     const v = V.init(state);
     const entries = collection(state);
     const types = new Set(entries.map(row => row.name));
@@ -196,7 +196,7 @@
         : '<p class="subtle">完成并记录一个行动后，这里就会留下第一颗星。</p>'}
       ${Object.keys(v.achievements).length ? '<h3>已解锁成就</h3><p>' + Object.keys(v.achievements).map(esc).join(' · ') + '</p>' : ''}</section>
       ${rewardChart(state,entries,period,anchor)}
-      <div class="star-grid">${tiles}</div>${morningQuotes}`;
+      <div class="star-grid">${tiles}</div>`;
   }
   return { collection, pointsByDay, rewardStatistics, reminders, reminderStatus, sky };
 });
