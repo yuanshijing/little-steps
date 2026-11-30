@@ -438,6 +438,23 @@ test('coach styles are visible and task controls are on their own pages',()=>{
   assert.ok(settings.indexOf('DeepSeek API Key')>=0);
   assert.ok(settings.indexOf('DeepSeek API Key')<settings.indexOf('本地数据'));
 });
+test('sound and reward settings save independently from separate cards',()=>{
+  const x=start('pm'),ui=mount(x.state,undefined,false);
+  assert.match(ui.markup('settings'),/>保存音效设置<\/button><\/form><\/section><section[^>]*><h2[^>]*>积分与进阶条件<\/h2><form data-v1-form="rewards">/);
+  const submit=(v1Form,values)=>ui.dispatch('submit',{target:{dataset:{v1Form},values},preventDefault(){}});
+  const originalBasic=x.v.settings.basic;
+  submit('settings',{volume:'65',sound:'on'});
+  assert.equal(x.v.settings.volume,65);
+  assert.equal(x.v.settings.basic,originalBasic);
+  submit('rewards',{basic:'12',advanced:'22'});
+  assert.equal(x.v.settings.basic,12);
+  assert.equal(x.v.settings.advanced,22);
+  assert.equal(x.v.settings.volume,65);
+  assert.equal(x.v.settings.sound,true);
+  assert.equal(x.v.settings.reminderSound,false);
+  submit('rewards',{basic:'24',advanced:'18'});
+  assert.equal(x.v.settings.basic,12);
+});
 test('memory uses examples and accepts manual entries without a source classification',()=>{
   const x=start('pm');
   x.v.memory.push({id:'older',scene:'all',source:'已确认事实',text:'原有记忆'});
