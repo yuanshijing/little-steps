@@ -450,6 +450,15 @@ test('memory uses examples and accepts manual entries without a source classific
   assert.equal(Object.hasOwn(x.v.memory.at(-1),'source'),false);
   assert.deepEqual(V.modelContext(x.state,'').memories,[{text:'原有记忆'},{text:'一次给我一步'}]);
 });
+test('each user bubble shows its saved timestamp when available',()=>{
+  const x=start('pm');
+  const sentAt=new Date(2025,9,11,8,9);
+  V.message(x.v,'有发送时间的消息','you',{at:sentAt.getTime()});
+  V.message(x.v,'缺少发送时间的消息','you',{at:undefined});
+  const html=mount(x.state,undefined,false).markup();
+  assert.ok(html.includes(`<time class="bubble-timestamp" datetime="${sentAt.toISOString()}">2025/10/11 08:09</time></span>有发送时间的消息`));
+  assert.match(html,/<span class="bubble-speaker">我<\/span>缺少发送时间的消息/);
+});
 test('task actions appear after the composer and above the return button and tools',()=>{
   const chat={scrollHeight:420,scrollIntoView(){this.revealed=true;}};
   const x=start('pm'),ui=mount(x.state,undefined,false,{'v1-chat':chat});

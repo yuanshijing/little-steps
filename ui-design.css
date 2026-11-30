@@ -78,6 +78,7 @@ button:focus-visible { outline-color: #9a78df; }
 .section-links { display: grid; gap: 7px; }
 .section-links button { text-align: left; min-height: 40px; }
 .bubble-speaker { display: block; font-size: 11px; font-weight: 800; color: #584779; margin-bottom: 3px; }
+.bubble-timestamp { margin-inline-start: 0.6em; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .chat-usage { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .v1-card .bubble { line-height: 1.65; padding: 12px 15px; }
 .chat-choices { display: grid; gap: 9px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #f4f0ff; }

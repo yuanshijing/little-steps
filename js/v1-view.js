@@ -10,6 +10,20 @@
   const when = (name, text, value) => input(name, text, value, 'type="time" required');
   const number = (name, text, value, min = 1, max = 120) => input(name, text, value, `type="number" min="${min}" max="${max}" required`);
   const messageSources = {schedule:'定时提醒',queued:'开始处理',transition:'环节衔接',manual:'主动开启',review:'复盘邀请'};
+  const messageDate = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  function messageBubble(row) {
+    const own = row.role === 'you';
+    const sentAt = Number.isFinite(row.at) ? new Date(row.at) : null;
+    const validTime = sentAt && Number.isFinite(sentAt.getTime());
+    const timestamp = own && validTime
+      ? `<time class="bubble-timestamp" datetime="${sentAt.toISOString()}">${messageDate.format(sentAt)}</time>` : '';
+    const source = Object.hasOwn(messageSources, row.source)
+      ? ' · ' + messageSources[row.source] + (validTime ? ' · ' + sentAt.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '')
+      : '';
+    return `<div class="bubble ${own ? 'you' : 'ai'}"><span class="bubble-speaker">${own ? '我' : '小星' + source}${timestamp}</span>${esc(row.text)}</div>`;
+  }
   const values = { wake: '已醒未离床', rise: '坐起尚未站立', wash: '洗漱', start: '准备开始',
     switch: '活动切换', returning: '偏航回归', bedtime: '睡前收尾', unanswered: '未回复' };
   const levelName = { basic: '完成积分', advanced: '进阶总积分', wakeLimit: '起床宽限分钟', startLimit: '启动宽限分钟',
@@ -146,8 +160,7 @@
         ${row.pending ? btn('dismissReview',row.kind==='daily'?'今晚跳过':'稍后再看',key) : ''}${btn('openReview','查看复盘总结',key)}</div></div>`;
       return card('消息', `<p class="subtle">${esc(modelStatus)}${paused ? ' · 监督已暂停' : ''}</p>
         <p id="chat-usage" class="chat-usage">${usageLabel()}</p>
-        <div id="v1-chat" class="chatbox" aria-live="polite">${v.messages.map(row =>
-          `<div class="bubble ${row.role === 'you' ? 'you' : 'ai'}"><span class="bubble-speaker">${row.role === 'you' ? '我' : '小星'}${Object.hasOwn(messageSources, row.source) ? ' · ' + messageSources[row.source] + ' · ' + new Date(row.at).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : ''}</span>${esc(row.text)}</div>`).join('') || '<p class="subtle">小星会在设定时间主动发消息。你也可以随时主动发消息或求助。</p>'}
+        <div id="v1-chat" class="chatbox" aria-live="polite">${v.messages.map(messageBubble).join('') || '<p class="subtle">小星会在设定时间主动发消息。你也可以随时主动发消息或求助。</p>'}
         ${reviewPrompts.filter(([,row])=>row.kind==='weekly').map(reviewCard).join('')}
         </div>
         <form data-v1-form="chat"><label>${writingReview?'填写本次复盘反馈':'和小星聊聊'}<textarea id="v1-input" class="field" name="message" rows="2" maxlength="500" required></textarea></label>
