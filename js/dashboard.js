@@ -27,7 +27,7 @@
   };
 
   function achievementCards(unlocked) {
-    const cards = Object.entries(V.achievementPoints).map(([name,points])=>{
+    return Object.entries(V.achievementPoints).map(([name,points])=>{
       const earned = Boolean(unlocked[name]);
       return `<article class="star-tile color-achievement">
         <div>${badge([name,earned?'★':'☆','achievement'])}<span>${earned?'已解锁':'未解锁'}</span></div>
@@ -35,11 +35,6 @@
         <p class="achievement-points">+${points} 分</p>
       </article>`;
     }).join('');
-    return `<section aria-labelledby="achievement-title">
-      <h2 class="section-title" id="achievement-title">成就</h2>
-      <p class="subtle">达成条件后会自动点亮。每项成就奖励一次积分。</p>
-      <div class="star-grid">${cards}</div>
-    </section>`;
   }
 
   function collection(state) {
@@ -217,8 +212,12 @@
         <p class="subtle">符合奖励条件的固定任务，普通完成得 ${v.settings.basic} 分，达成进阶条件后累计得 ${v.settings.advanced} 分。灵活任务启动得 3 分，完成得 15 分，部分完成得 5 分。完成一次专注计时得 5 分，达成成就时另有积分奖励。</p>
       </section>
       ${rewardChart(state,entries,period,anchor)}
-      <div class="star-grid">${tiles}</div>
-      ${achievementCards(v.achievements)}`;
+      <section aria-labelledby="achievement-title">
+        <h2 class="section-title" id="achievement-title">成就</h2>
+        <p class="subtle">达成条件后会自动点亮。每项成就奖励一次积分。</p>
+        <div class="star-grid">${tiles}</div>
+        <div class="star-grid">${achievementCards(v.achievements)}</div>
+      </section>`;
   }
   return { collection, pointsByDay, rewardStatistics, reminders, reminderStatus, sky };
 });
