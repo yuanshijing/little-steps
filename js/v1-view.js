@@ -416,12 +416,13 @@
     }
     function coachGuideSettings() {
       const key = coachGuideKey();
-      return agentSetting('agent-guide','长期指导原则', key ? `<form method="post" data-v1-form="coach-guide" data-guide-owner="${esc(key)}">
+      const explanation = '<p class="subtle" id="coach-guide-explanation">长期指导原则用来告诉小星平时怎么和你沟通、怎么给建议。填写后，AI 对话和 AI 复盘都会带上这份原则。长期记忆记录你的习惯、偏好和试过有效的方法，开启检索后，小星会在 AI 对话中按当前环节选取相关条目。</p>';
+      return agentSetting('agent-guide','长期指导原则', explanation + (key ? `<form method="post" data-v1-form="coach-guide" data-guide-owner="${esc(key)}">
         <textarea class="field" name="guide" rows="5" maxlength="8000"
-          autocomplete="off" aria-labelledby="agent-guide" aria-describedby="coach-guide-note">${esc(readCoachGuide(key))}</textarea>
-        <p class="subtle" id="coach-guide-note">可粘贴一整份指导文档。内容保存在此浏览器下的当前账号中，在发送 AI 消息或生成 AI 复盘时随请求发给 DeepSeek。清空并保存可移除。</p>
+          autocomplete="off" aria-labelledby="agent-guide" aria-describedby="coach-guide-explanation coach-guide-note">${esc(readCoachGuide(key))}</textarea>
+        <p class="subtle" id="coach-guide-note">可粘贴一整份指导文档。内容保存在当前浏览器的账号下，并随上述 AI 请求发给 DeepSeek。清空并保存可移除。</p>
         <button class="secondary">保存指导原则</button></form>` :
-        '<p class="subtle">登录后可为当前账号保存长期指导原则。</p>');
+        '<p class="subtle">登录后可为当前账号保存长期指导原则。</p>'));
     }
     function memorySettings(v) {
       return agentSetting('agent-memory','长期记忆', `<label><input type="checkbox" id="v1-memory-on" ${v.settings.memory ? 'checked' : ''}> 启用长期记忆检索</label>
