@@ -420,12 +420,12 @@ test('coach styles are visible and task controls are on their own pages',()=>{
   const settings=ui.markup('settings');
   const nav=settings.match(/<nav class="settings-section-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
   const links=Array.from(nav.matchAll(/href="#([^"]+)"/g),match=>match[1]);
-  assert.deepEqual(links,['settings-account','settings-agent','settings-morning-quote','settings-quote-library',
+  assert.deepEqual(links,['settings-account','settings-agent','settings-morning-quote',
     'settings-sounds','settings-rewards','settings-model','settings-local']);
   const menu=nav.match(/<select[^>]*data-settings-jump[^>]*>([\s\S]*?)<\/select>/)[1];
   assert.deepEqual(Array.from(menu.matchAll(/value="(settings-[^"]+)"/g),match=>match[1]),links);
   for (const id of links) assert.match(settings,new RegExp('<section[^>]*id="'+id+'" tabindex="-1"'));
-  const order=['账号与设置同步','智能体设定','教练风格','长期指导原则','长期记忆','本周晨间语录','管理语录','提醒与奖励音效'].map(label=>settings.search(new RegExp('>'+label+'</h[23]>')));
+  const order=['账号与设置同步','智能体设定','教练风格','长期指导原则','长期记忆','晨间语录','本周晨间语录','管理语录','提醒与奖励音效'].map(label=>settings.search(new RegExp('>'+label+'</h[23]>')));
   assert.ok(order.every((position,index)=>position>=0&&(!index||position>order[index-1])));
   assert.equal((settings.match(/data-coach-style/g)??[]).length,3);
   assert.doesNotMatch(settings,/管理已有的自定义任务|明日重点默认提示时间|昵称/);
@@ -441,6 +441,7 @@ test('coach styles are visible and task controls are on their own pages',()=>{
   assert.match(ui.markup('review'),/<span class="weekly-record-title">/);
   assert.match(settings,/>智能体设定<\/h2>(?:<section class="agent-setting"[^>]*>[\s\S]*?<\/section>){3}<\/section>/);
   assert.match(settings,/<details id="quote-library" class="reminder-details quote-library"><summary class="secondary small">语录库<\/summary>/);
+  assert.match(settings,/id="settings-morning-quote"[^>]*><h2[^>]*>晨间语录<\/h2>(?:(?!<\/section>)[\s\S])*<h3>管理语录<\/h3>/);
   assert.doesNotMatch(ui.markup('review'),/查看长期记忆/);
   assert.ok(settings.indexOf('DeepSeek API Key')>=0);
   assert.ok(settings.indexOf('DeepSeek API Key')<settings.indexOf('id="settings-local"'));

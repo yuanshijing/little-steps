@@ -411,9 +411,10 @@
       const quotePicker = (name,label,selected) => `<label>${label}<select class="field" name="${name}">
         <option value="">自动选择</option>${available.map(row=>`<option value="${esc(row.id)}" ${row.id===selected?'selected':''}>
         ${esc(row.theme + ' · ' + row.lines[0])}</option>`).join('')}</select></label>`;
-      return settingCard('morning-quote','本周晨间语录', `<p class="subtle">每周一自动换一组，同一周随起床提醒发送这两句。收藏的语录会优先入选。</p>
-        ${current ? '<blockquote class="weekly-quote"><b>' + esc(current.theme) + '</b>' + current.lines.map(line=>'<p>' + esc(line) + '</p>').join('') + '</blockquote>' : '<p>目前没有可用语料</p>'}`) +
-        settingCard('quote-library','管理语录', `<form data-v1-form="quoteSchedule"><div class="cols">
+      return settingCard('morning-quote','晨间语录', `<h3>本周晨间语录</h3>
+        <p class="subtle">每周一自动换一组，同一周随起床提醒发送这两句。收藏的语录会优先入选。</p>
+        ${current ? '<blockquote class="weekly-quote"><b>' + esc(current.theme) + '</b>' + current.lines.map(line=>'<p>' + esc(line) + '</p>').join('') + '</blockquote>' : '<p>目前没有可用语料</p>'}
+        <h3>管理语录</h3><form data-v1-form="quoteSchedule"><div class="cols">
         ${quotePicker('thisWeek','本周使用',v.scheduledQuotes?.[V.monday(date())])}
         ${quotePicker('nextWeek','下周使用 · '+nextWeek,v.scheduledQuotes?.[nextWeek])}
         </div><button class="primary">保存语录安排</button></form>
