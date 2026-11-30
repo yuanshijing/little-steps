@@ -133,12 +133,14 @@
       <h2 class="section-title">灵活任务</h2>
       <p class="subtle">这里安排你自己新增的任务，例如明天下午写报告或每周五整理资料。每项可单独设置日期、时间、重复频率和是否提醒，也能记录打卡结果。只在这里或上方创建一次同一件事，可避免重复提醒。</p>
       <div class="controls">${action('new-task','＋ 新增任务','', 'primary')}</div>
-      ${editId?'<h2 class="plan-form-title">'+(editing?'编辑任务':'新增任务')+'</h2>'+form:''}</section>` +
-      card('任务与打卡', `<div class="plan-date-row"><label for="plan-date">计划日期</label>
+      ${editId?'<h3 class="plan-form-title">'+(editing?'编辑任务':'新增任务')+'</h3>'+form:''}
+      <h3>任务与打卡</h3>
+      <div class="plan-date-row"><label for="plan-date">计划日期</label>
         <input class="field" id="plan-date" type="date" value="${esc(selectedDay)}" aria-describedby="plan-date-help">
         <small id="plan-date-help" class="subtle">选择日期，查看当天的计划和打卡记录。</small></div>
         ${daily.map(taskRow).join('')||'<p>这天没有计划。</p>'}
-        ${other.length?`<details class="plan-other-tasks"><summary>其他任务</summary>${other.map(taskRow).join('')}</details>`:''}`);
+        ${other.length?`<details class="plan-other-tasks"><summary>其他任务</summary>${other.map(taskRow).join('')}</details>`:''}
+      </section>`;
   }
   function contextTask() {
     if (context) {

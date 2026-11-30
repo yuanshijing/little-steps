@@ -208,6 +208,7 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
   P.upsertTask(savedState,{title:'离开床铺并洗漱',day:today,when:'08:00',category:'routine',repeat:'daily'});
   nav.click({target:{closest:()=>({dataset:{page:'plan'}})}});
   const html=fields.view.innerHTML;
+  assert.match(html,/id="flexible-plan">(?:(?!<\/section>)[\s\S])*<h3>任务与打卡<\/h3>/);
   const order=['edit','task-toggle','check','help','archive'].map(act=>html.indexOf('data-act="'+act+'"'));
   assert.ok(order.every((pos,index)=>pos>=0&&(!index||pos>order[index-1])));
   assert.match(html,/class="reminder-minus" data-act="archive"[^>]*aria-label="移出计划"[^>]*>−<\/button>/);
