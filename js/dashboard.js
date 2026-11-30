@@ -16,6 +16,32 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
   const badge = ([name, icon, color]) => `<span class="star-badge color-${color}" aria-hidden="true">${icon}</span>`;
   const localDate = day => new Date(day + 'T12:00:00').toLocaleDateString('zh-CN', {month:'long', day:'numeric'});
+  const achievementRules = {
+    '晨间小达人':'累计 7 次进阶起床',
+    '行动启动大师':'上午、下午和晚间学习或工作合计 10 次进阶启动',
+    '时间掌控者':'累计 7 次进阶洗澡',
+    '月光守护者':'累计 7 次进阶睡觉',
+    '轨道修复大师':'累计 10 次确认回到正轨',
+    '闪耀的一天':'同一天完成起床、上午启动、下午启动、晚间启动、洗澡和睡觉',
+    '闪耀节奏':'同一天的起床、上午启动、下午启动、晚间启动、洗澡和睡觉全部达到进阶',
+    '成长中的星球':'累计完成 30 次每日复盘',
+  };
+
+  function achievementCards(unlocked) {
+    const cards = Object.entries(V.achievementPoints).map(([name,points])=>{
+      const earned = Boolean(unlocked[name]);
+      return `<li class="achievement-tile ${earned?'achievement-earned':'achievement-locked'}">
+        <span class="achievement-icon" aria-hidden="true">${earned?'★':'☆'}</span>
+        <div><h3>${esc(name)}</h3><p>${esc(achievementRules[name])}</p>
+        <p class="achievement-meta"><span>${earned?'已解锁':'未解锁'}</span><span>+${points} 分</span></p></div>
+      </li>`;
+    }).join('');
+    return `<section class="surface" aria-labelledby="achievement-title">
+      <h2 class="section-title" id="achievement-title">成就</h2>
+      <p class="subtle">达成条件后会自动点亮。每项成就奖励一次积分。</p>
+      <ul class="achievement-grid">${cards}</ul>
+    </section>`;
+  }
 
   function collection(state) {
     const v = V.init(state);
@@ -193,10 +219,10 @@
       </section>
       <section class="surface star-history"><h2>最近点亮</h2>${entries.length ? entries.slice(0, 8).map(entry =>
         `<div class="v1-line">${badge(stars.find(star => star[0] === entry.name))}<span><b>${entry.name}</b> · ${entry.label}</span><time datetime="${entry.day}">${localDate(entry.day)}</time></div>`).join('')
-        : '<p class="subtle">完成并记录一个行动后，这里就会留下第一颗星。</p>'}
-      ${Object.keys(v.achievements).length ? '<h3>已解锁成就</h3><p>' + Object.keys(v.achievements).map(esc).join(' · ') + '</p>' : ''}</section>
+        : '<p class="subtle">完成并记录一个行动后，这里就会留下第一颗星。</p>'}</section>
       ${rewardChart(state,entries,period,anchor)}
-      <div class="star-grid">${tiles}</div>`;
+      <div class="star-grid">${tiles}</div>
+      ${achievementCards(v.achievements)}`;
   }
   return { collection, pointsByDay, rewardStatistics, reminders, reminderStatus, sky };
 });

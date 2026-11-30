@@ -245,10 +245,10 @@
           <button class="primary">连接并测试 DeepSeek</button></form>`) : '') +
         settingCard('local','本地数据', `<div class="controls"><button type="button" class="secondary small" data-act="export">导出数据</button>
           <button type="button" class="danger small" data-act="reset">清除本地数据</button></div>`);
-      return `<nav class="settings-section-nav" aria-label="设置板块">
+      return `<nav class="settings-section-nav" aria-label="模块导航">
         <div class="settings-section-links">${destinations.map(([id,title])=>`<a href="#${id}">${esc(title)}</a>`).join('')}</div>
-        <select class="field settings-section-picker" data-settings-jump aria-label="跳到设置板块">
-          <option value="">跳到设置板块</option>
+        <select class="field settings-section-picker" data-settings-jump aria-label="模块导航">
+          <option value="">模块导航</option>
           ${destinations.map(([id,title])=>`<option value="${id}">${esc(title)}</option>`).join('')}
         </select></nav>${sections}`;
     }
