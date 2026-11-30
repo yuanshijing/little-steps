@@ -260,6 +260,7 @@ test('statistics: daily, ISO weeks and months use recorded earnings without dupl
   assert.match(chart,/id="reward-value-stars-2026-11-26" hidden>1 颗<\/span>/);
   assert.equal((chart.match(/data-act="reward-value"/g)??[]).length,14);
   assert.ok(chart.indexOf('最近点亮')<chart.indexOf('积分统计'));
+  assert.ok(chart.indexOf('积分统计')<chart.indexOf('class="star-grid"'));
 });
 test('stats: legacy and newly recorded points are counted once and the chart is empty before earnings',()=>{
   const x=start('pm');
