@@ -51,7 +51,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function render() {
-    const quoteLibraryOpen = page === 'v1stars' && byId('quote-library')?.open;
+    const quoteLibraryOpen = byId('quote-library')?.open;
     const previousChat = byId('v1-chat');
     const previousOffset = previousChat?.scrollTop ?? 0;
     const readingHistory = previousChat && previousChat.scrollHeight - previousChat.clientHeight - previousOffset > 32;
@@ -68,7 +68,7 @@
     });
     home.dataset.screen = page;
     home.innerHTML = views[page]();
-    if (quoteLibraryOpen) byId('quote-library').open = true;
+    if (quoteLibraryOpen && byId('quote-library')) byId('quote-library').open = true;
     updateTimer();
     v1View.clock();
     const box = byId('v1-chat') ?? byId('chatbox');
@@ -228,7 +228,7 @@
   const views = { plan: planView, growth: growthView, settings: () => v1View.screen('settings'),
     recover: recoverView, focus: focusView, review: reviewView, v1: () => v1View.screen('chat'),
     v1review: () => v1View.screen('review'),
-    v1stars: () => window.PlanetDashboard.sky(state,starPeriod,starAnchor || P.dateKey(),v1View.screen('library')),
+    v1stars: () => window.PlanetDashboard.sky(state,starPeriod,starAnchor || P.dateKey()),
     v1settings: () => v1View.screen('settings'),
     v1ideas: () => v1View.screen('ideas') };
 
@@ -255,7 +255,7 @@
       lastQuoteWeek = week;
       V.chooseQuote(V.init(state), day);
       save();
-      if (page === 'v1stars' && !document.activeElement?.closest('[data-v1-form]')) render();
+      if (['v1settings','settings'].includes(page) && !document.activeElement?.closest('form')) render();
     }
     const timerChange = S.timerTick(state, now);
     if (timerChange) {
