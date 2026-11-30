@@ -211,10 +211,10 @@
         <div class="controls"><button class="primary">保存提醒</button>${btn('notify','授权浏览器通知')}</div></form>`);
     }
     function settingsPage(v) {
-      const links = [];
+      const destinations = [];
       const settingCard = (key, title, html) => {
         const id = 'settings-' + key;
-        links.push(`<a href="#${id}">${esc(title)}</a>`);
+        destinations.push([id,title]);
         return card(title,html,id);
       };
       const sections = settingCard('account','账号与设置同步',`<div id="settings-sync-panel">${syncPanel()}</div>`) +
@@ -245,7 +245,12 @@
           <button class="primary">连接并测试 DeepSeek</button></form>`) : '') +
         settingCard('local','本地数据', `<div class="controls"><button type="button" class="secondary small" data-act="export">导出数据</button>
           <button type="button" class="danger small" data-act="reset">清除本地数据</button></div>`);
-      return `<nav class="settings-section-nav" aria-label="设置板块">${links.join('')}</nav>${sections}`;
+      return `<nav class="settings-section-nav" aria-label="设置板块">
+        <div class="settings-section-links">${destinations.map(([id,title])=>`<a href="#${id}">${esc(title)}</a>`).join('')}</div>
+        <select class="field settings-section-picker" data-settings-jump aria-label="跳到设置板块">
+          <option value="">跳到设置板块</option>
+          ${destinations.map(([id,title])=>`<option value="${id}">${esc(title)}</option>`).join('')}
+        </select></nav>${sections}`;
     }
     function reviewInput(v,kind,reviewDay,note) {
       const stats = kind === 'weekly' ? V.weekly(v,reviewDay) : null;
@@ -1006,7 +1011,17 @@
       } catch (error) { toast(error.message); }
     });
     document.addEventListener('change', e => {
-      const el=e.target,v=vNow();
+      const el=e.target;
+      if (el.matches('[data-settings-jump]')) {
+        const section=document.getElementById(el.value);
+        if (section) {
+          section.focus({preventScroll:true});
+          section.scrollIntoView({block:'start'});
+        }
+        el.value='';
+        return;
+      }
+      const v=vNow();
       if(el.matches('[data-tomorrow-remind]')){
         el.form.elements.nextDayTime.disabled=!el.checked;
         return;
