@@ -22,7 +22,7 @@
     ['brief','简洁指令','少说一点，直接给出下一步。'],
   ];
 
-  const routes = {chat:'v1', schedule:'v1reminders', review:'v1review', library:'v1library', ideas:'v1ideas'};
+  const routes = {chat:'v1', schedule:'plan', review:'v1review', library:'v1stars', ideas:'v1ideas'};
   function mount({ state: getState, page, save, render, go, toast, syncPanel }) {
     const vNow = () => V.init(getState());
     const date = () => P.dateKey();
@@ -184,7 +184,8 @@
     function schedulePage(v) {
       const state = getState();
       const removed = V.ids.filter(id => v.settings.times[id].removed);
-      return card('主动提醒', `<form data-v1-form="schedule">${window.PlanetDashboard.reminders(state)}
+      return card('主动提醒任务', `<p class="subtle">这里管理内置的日常提醒，如起床、开始学习、晚饭和睡觉。开启某项并保存时间后，小星会在到点时主动问你进展，也可以点「现在聊聊」提前开始。需要为早餐、午餐或其他事项单独设时间，可在下方新增灵活任务。</p>
+        <form data-v1-form="schedule">${window.PlanetDashboard.reminders(state)}
         ${removed.length ? `<details class="reminder-details"><summary>已移除的提醒</summary>${removed.map(id=>`<label><input type="checkbox" name="restore_${esc(id)}"> 恢复${esc(V.title(v,id))}</label>`).join('')}</details>` : ''}
         <details class="reminder-details"><summary>跟进间隔和学习收尾时间</summary>
         <div class="cols">${Object.entries(values).map(([key,label]) => number('interval_'+key,label+'（分钟）',v.settings.intervals[key])).join('')}
@@ -387,9 +388,10 @@
         ${quotePicker('nextWeek','下周使用 · '+nextWeek,v.scheduledQuotes?.[nextWeek])}
         </div><button class="primary">保存语录安排</button></form>
         <details class="reminder-details"><summary>添加自定义语录</summary>
-        <form data-v1-form="quote">${input('theme','主题','','required maxlength="30"')}${input('a','第一句','','required maxlength="120"')}${input('b','第二句','','required maxlength="120"')}<button class="primary">添加语录</button></form></details>` +
+        <form data-v1-form="quote">${input('theme','主题','','required maxlength="30"')}${input('a','第一句','','required maxlength="120"')}${input('b','第二句','','required maxlength="120"')}<button class="primary">添加语录</button></form></details>
+        <details id="quote-library" class="reminder-details quote-library"><summary class="secondary small">语录库</summary>` +
         all.map(q => `<div class="v1-line quote-row"><div><b>${esc(q.theme)}</b>${q.lines.map(line=>'<p>' + esc(line) + '</p>').join('')}</div>
-          <select aria-label="${esc(q.theme)}偏好" class="field" data-v1-quote="${esc(q.id)}">${[['','可用'],['favorite','收藏'],['dislike','不喜欢'],['hidden','隐藏']].map(([k,l])=>`<option value="${k}" ${(v.preferences[q.id]??'')===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join(''));
+          <select aria-label="${esc(q.theme)}偏好" class="field" data-v1-quote="${esc(q.id)}">${[['','可用'],['favorite','收藏'],['dislike','不喜欢'],['hidden','隐藏']].map(([k,l])=>`<option value="${k}" ${(v.preferences[q.id]??'')===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')+'</details>');
     }
     function ideasPage(v) {
       return card('灵感暂存', `<form data-v1-form="idea"><label>记下现在不必展开的事<textarea class="field" required id="v1-idea" name="text" maxlength="500"></textarea></label>
@@ -1086,7 +1088,7 @@
         const played = alerts.map((_,index)=>playReminderSound(index*.32)).some(Boolean);
         save();
         if (page() === 'v1') paint();
-        if (page() === 'v1reminders') updateReminderStatuses(v);
+        if (page() === 'plan') updateReminderStatuses(v);
         if (page() !== 'v1' && v.messages.length > count) toast('小星有一条新提醒，可到主动对话查看');
         if (fresh.length && window.Notification?.permission === 'granted') {
           try { new Notification('小步星球 · 小星', { body: '打开对话查看你的日程提醒。',

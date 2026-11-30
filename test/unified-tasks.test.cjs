@@ -181,12 +181,14 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
   const state=P.createState(), today=P.dateKey();
   const listeners={},nav={},getState={};
   const fields={nav:{addEventListener:(type,fn)=>nav[type]=fn},view:{dataset:{}},pagetitle:{},
-    todaylabel:{},starcount:{},'plan-heading-note':{},toast:{style:{}},
+    todaylabel:{},starcount:{},toast:{style:{}},
     'task-form':{elements:{title:{focus(){}}}}};
   const storage=new Map();
   P.write({setItem:(key,value)=>storage.set(key,value)},state);
-  const window={Planet:P,PlanetV1:V,PlanetScheduler:S,
-    PlanetV1View:{mount(options){getState.read=options.state;return {screen:()=>'',clock(){},tick(){},cancelSpeech(){},playCompletionSound(){}};}},
+  const window={Planet:P,PlanetV1:V,PlanetScheduler:S,PlanetDashboard:D,
+    PlanetV1View:{mount(options){getState.read=options.state;return {
+      screen:section=>({schedule:'<h2>主动提醒任务</h2>',library:'<details id="quote-library"><summary>语录库</summary></details>'})[section] ?? '',
+      clock(){},tick(){},cancelSpeech(){},playCompletionSound(){}};}},
     addEventListener(){},scrollTo(){}};
   const document={getElementById:id=>fields[id]??null,querySelectorAll:()=>[],
     addEventListener:(type,fn)=>listeners[type]=fn};
@@ -194,7 +196,7 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
     localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}});
   nav.click({target:{closest:()=>({dataset:{page:'plan'}})}});
   assert.equal(fields.pagetitle.textContent,'我的计划');
-  assert.equal(fields['plan-heading-note'].hidden,false);
+  assert.ok(fields.view.innerHTML.indexOf('主动提醒任务')<fields.view.innerHTML.indexOf('灵活任务'));
   assert.doesNotMatch(fields.view.innerHTML,/离开床铺|整理房间|专注工作十分钟/);
   const click=dataset=>listeners.click({target:{closest:()=>({dataset})}});
   await click({act:'new-task'});
@@ -223,6 +225,18 @@ test('my plan shows the selected date and reveals check-in choices on demand',as
   assert.ok(fields.view.innerHTML.indexOf('明天读一页')<fields.view.innerHTML.indexOf('其他任务'));
   assert.doesNotMatch(fields.view.innerHTML,/aria-pressed="true"/);
   const index=readFileSync('index.html','utf8');
-  assert.match(index,/data-page="v1reminders"[^\n]*>主动提醒<\/span><\/button><button type="button" data-page="plan"/);
-  assert.match(index,/id="pagetitle"[^\n]*id="plan-heading-note"[^\n]*「主动提醒」管理八项固定提醒/);
+  assert.match(index,/data-page="plan"[^\n]*>我的计划<\/span><\/button>/);
+  assert.doesNotMatch(index,/data-page="(?:v1reminders|v1library)"/);
+  assert.match(index,/<button[^>]*class="stars" data-act="page" data-target="v1stars"/);
+  await click({act:'page',target:'v1stars'});
+  assert.equal(fields.pagetitle.textContent,'星空收藏');
+  assert.match(fields.view.innerHTML,/积分规则[\s\S]*<details id="quote-library"><summary>语录库<\/summary>/);
+  fields['focus-display']={};
+  fields['focus-mode']={};
+  fields['focus-duration']={setAttribute(){}};
+  await click({act:'page',target:'focus'});
+  assert.match(fields.view.innerHTML,/name="seconds" type="range"[\s\S]*番茄计时/);
+  assert.equal(fields['focus-display'].textContent,'25:00');
+  listeners.input({target:{id:'focus-duration',value:'420'}});
+  assert.equal(fields['focus-display'].textContent,'07:00');
 });

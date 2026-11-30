@@ -16,13 +16,14 @@
     plan: '我的计划',
     growth: '看看行动留下的线索', settings: '你的节奏，你决定',
     recover: '回到正轨', focus: '专注', review: '睡前外化与次日计划', v1: '小星对话',
-    v1review: '日周复盘', v1stars: '星空收藏', v1settings: '设置', v1library: '晨间语录', v1reminders: '主动提醒',
+    v1review: '日周复盘', v1stars: '星空收藏', v1settings: '设置',
     v1ideas: '灵感暂存',
   };
   const home = byId('view');
   let state = P.read(localStorage);
   let page = 'v1';
   let starPeriod='day', starAnchor='';
+  let focusSeconds = 1500;
   let editId = '';
   let selectedDay = P.dateKey();
   let context = null;
@@ -50,13 +51,13 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function render() {
+    const quoteLibraryOpen = page === 'v1stars' && byId('quote-library')?.open;
     const previousChat = byId('v1-chat');
     const previousOffset = previousChat?.scrollTop ?? 0;
     const readingHistory = previousChat && previousChat.scrollHeight - previousChat.clientHeight - previousOffset > 32;
     byId('starcount').textContent = state.stars;
     byId('todaylabel').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
     byId('pagetitle').textContent = headings[page];
-    byId('plan-heading-note').hidden = page !== 'plan';
     const navPage = ({focus:'v1', recover:'v1', growth:'v1review', review:'v1review',
       v1ideas:'v1', settings:'v1settings'})[page] ?? page;
     document.querySelectorAll('#nav button').forEach(button => {
@@ -67,6 +68,7 @@
     });
     home.dataset.screen = page;
     home.innerHTML = views[page]();
+    if (quoteLibraryOpen) byId('quote-library').open = true;
     updateTimer();
     v1View.clock();
     const box = byId('v1-chat') ?? byId('chatbox');
@@ -127,7 +129,10 @@
             </div>
           </div></article>`;
     };
-    return `<section class="surface"><div class="controls">${action('new-task','＋ 新增任务','', 'primary')}</div>
+    return v1View.screen('schedule') + `<section class="surface" id="flexible-plan">
+      <h2 class="section-title">灵活任务</h2>
+      <p class="subtle">这里安排你自己新增的任务，例如明天下午写报告或每周五整理资料。每项可单独设置日期、时间、重复频率和是否提醒，也能记录打卡结果。只在这里或上方创建一次同一件事，可避免重复提醒。</p>
+      <div class="controls">${action('new-task','＋ 新增任务','', 'primary')}</div>
       ${editId?'<h2 class="plan-form-title">'+(editing?'编辑任务':'新增任务')+'</h2>'+form:''}</section>` +
       card('任务与打卡', `<div class="plan-date-row"><label for="plan-date">计划日期</label>
         <input class="field" id="plan-date" type="date" value="${esc(selectedDay)}" aria-describedby="plan-date-help">
@@ -165,12 +170,19 @@
   }
   function focusView() {
     return card('启动与深度工作', `<div class="timer" id="focus-display" aria-live="off">00:00</div><p id="focus-mode" class="subtle"></p>
+      <form id="timer-form">
+        <label for="focus-duration">计时时长</label>
+        <input class="focus-duration" id="focus-duration" name="seconds" type="range" min="10" max="7200" step="10" value="${focusSeconds}">
+        <div class="focus-range-limits" aria-hidden="true"><span>10 秒</span><span>120 分钟</span></div>
+        <label><input type="checkbox" name="deep"> 深度工作 · 暂停提醒</label>
+        <div class="controls"><button class="primary">开始计时</button>${action('timer-stop','停止计时')}</div>
+      </form>
       <div class="controls">${[30, 180, 300].map((seconds, i) => action('timer-preset', ['30 秒启动', '3 分钟练习', '5 分钟启动'][i], `data-value="${seconds}"`)).join('')}
-      ${action('timer-stop', '停止计时')}</div>
-      <form id="timer-form"><div class="cols"><label>每段秒数 <input class="field" name="seconds" type="number" min="10" max="7200" value="1500" required></label>
-      <label>模式 <select class="field" name="mode"><option value="simple">普通倒计时</option><option value="segments">分段计时</option><option value="deep">深度工作 · 暂停提醒</option></select></label>
-      <label>分段数 <input class="field" name="segments" type="number" min="2" max="6" value="2"></label></div>
-      <button class="primary">开始计时</button></form>`);
+      </div>`) +
+      card('番茄计时', `<form id="pomodoro-form"><div class="cols">
+        <label>每段时长（秒） <input class="field" name="seconds" type="number" min="10" max="7200" value="1500" required></label>
+        <label>专注段数 <input class="field" name="segments" type="number" min="2" max="6" value="2" required></label></div>
+        <button class="primary">开始番茄计时</button></form>`);
   }
   function reviewView() {
     const date = P.dateKey();
@@ -213,18 +225,22 @@
   }
   const views = { plan: planView, growth: growthView, settings: () => v1View.screen('settings'),
     recover: recoverView, focus: focusView, review: reviewView, v1: () => v1View.screen('chat'),
-    v1review: () => v1View.screen('review'), v1stars: () => window.PlanetDashboard.sky(state,starPeriod,starAnchor || P.dateKey()),
-    v1reminders: () => v1View.screen('schedule'), v1settings: () => v1View.screen('settings'), v1library: () => v1View.screen('library'),
+    v1review: () => v1View.screen('review'),
+    v1stars: () => window.PlanetDashboard.sky(state,starPeriod,starAnchor || P.dateKey(),v1View.screen('library')),
+    v1settings: () => v1View.screen('settings'),
     v1ideas: () => v1View.screen('ideas') };
 
   function updateTimer() {
     const timer = state.timer;
     const el = byId('focus-display');
     if (!el) return;
-    const seconds = timer ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : 0;
+    const seconds = timer ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : focusSeconds;
     el.textContent = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+    const slider = byId('focus-duration');
+    slider.disabled = Boolean(timer);
+    slider.setAttribute('aria-valuetext', `${Math.floor(focusSeconds / 60)} 分 ${focusSeconds % 60} 秒`);
     byId('focus-mode').textContent = timer
-      ? timer.mode === 'segments' ? `第 ${timer.index + 1} / ${timer.durations.length} 段`
+      ? timer.mode === 'segments' ? `番茄计时 · 第 ${timer.index + 1} / ${timer.durations.length} 段`
         : timer.mode === 'deep' ? '深度工作进行中 · 暂停定时提醒' : '正在计时'
       : '请选择时长';
   }
@@ -237,7 +253,7 @@
       lastQuoteWeek = week;
       V.chooseQuote(V.init(state), day);
       save();
-      if (page === 'v1library' && !document.activeElement?.closest('[data-v1-form="quote"]')) render();
+      if (page === 'v1stars' && !document.activeElement?.closest('[data-v1-form]')) render();
     }
     const timerChange = S.timerTick(state, now);
     if (timerChange) {
@@ -320,8 +336,8 @@
       V.open(state,V.reminderId(task));
       save();go('v1');
     },
-    'new-task': () => { editId='new'; go('plan'); byId('task-form').elements.title.focus(); },
-    edit: ({ id }) => { editId = id; go('plan'); byId('task-form').scrollIntoView({ behavior: 'smooth' }); },
+    'new-task': () => { editId='new'; render(); byId('task-form').elements.title.focus(); },
+    edit: ({ id }) => { editId = id; render(); byId('task-form').elements.title.focus(); },
     'cancel-edit': () => { editId = ''; render(); },
     archive: (_, task) => {
       if (!task || !confirm('将任务从后续计划移除，已有打卡会保留。确定吗？')) return;
@@ -387,7 +403,8 @@
       const taskDay = data.taskId === context?.id ? context.day : P.dateKey();
       P.beginRecovery(state, { ...data, strategy, taskDay }); save(); render();
     },
-    'timer-form': data => { S.startTimer(state, Number(data.seconds), data.mode, Number(data.segments)); save(); updateTimer(); },
+    'timer-form': data => { S.startTimer(state, Number(data.seconds), data.deep ? 'deep' : 'simple', 1); save(); updateTimer(); },
+    'pomodoro-form': data => { S.startTimer(state, Number(data.seconds), 'segments', Number(data.segments)); save(); updateTimer(); },
     'handoff-form': data => {
       const rows = [0, 1, 2].map(i => ({ title: data['title' + i], firstStep: data['step' + i], when: data['when' + i] }))
         .filter(row => row.title.trim() || row.firstStep.trim());
@@ -421,6 +438,11 @@
         }
       } else forms[form.id](data);
     } catch (error) { toast(error.message); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'focus-duration' || state.timer) return;
+    focusSeconds = Number(e.target.value);
+    updateTimer();
   });
   document.addEventListener('change', e => {
     if(e.target.matches('[data-star-stat-date]')){

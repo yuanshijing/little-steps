@@ -175,7 +175,7 @@
       ${rows.every(row=>!row.points&&!row.stars)?'<p class="subtle">这段时间还没有获得记录。</p>':''}
       </section>`;
   }
-  function sky(state, period='day', anchor=P.dateKey()) {
+  function sky(state, period='day', anchor=P.dateKey(), morningQuotes='') {
     const v = V.init(state);
     const entries = collection(state);
     const types = new Set(entries.map(row => row.name));
@@ -187,12 +187,16 @@
     }).join('');
     return `<section class="sky-summary"><div><h2>我的星空</h2><p>每一颗星都对应一次你实际记录的行动。</p></div>
       <dl><div><dt>累计积分</dt><dd>${state.stars}</dd></div><div><dt>收藏星星</dt><dd>${entries.length}</dd></div><div><dt>点亮种类</dt><dd>${types.size} <small>/ 8</small></dd></div></dl></section>
+      <section class="surface">
+        <h2 class="section-title">积分规则</h2>
+        <p class="subtle">符合奖励条件的固定任务，普通完成得 ${v.settings.basic} 分，达成进阶条件后累计得 ${v.settings.advanced} 分。灵活任务启动得 3 分，完成得 15 分，部分完成得 5 分。完成一次专注计时得 5 分，达成成就时另有积分奖励。</p>
+      </section>
       <div class="star-grid">${tiles}</div>
       <section class="surface star-history"><h2>最近点亮</h2>${entries.length ? entries.slice(0, 8).map(entry =>
         `<div class="v1-line">${badge(stars.find(star => star[0] === entry.name))}<span><b>${entry.name}</b> · ${entry.label}</span><time datetime="${entry.day}">${localDate(entry.day)}</time></div>`).join('')
         : '<p class="subtle">完成并记录一个行动后，这里就会留下第一颗星。</p>'}
       ${Object.keys(v.achievements).length ? '<h3>已解锁成就</h3><p>' + Object.keys(v.achievements).map(esc).join(' · ') + '</p>' : ''}</section>
-      ${rewardChart(state,entries,period,anchor)}`;
+      ${morningQuotes}${rewardChart(state,entries,period,anchor)}`;
   }
   return { collection, pointsByDay, rewardStatistics, reminders, reminderStatus, sky };
 });
