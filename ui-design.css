@@ -40,16 +40,14 @@ button:focus-visible { outline-color: #9a78df; }
   position: sticky;
   top: 8px;
   z-index: 2;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
   box-shadow: var(--shadow);
 }
+.settings-section-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.settings-section-picker { display: none; }
 .settings-section-nav a {
   flex: 0 0 auto;
   padding: 8px 10px;
@@ -59,7 +57,12 @@ button:focus-visible { outline-color: #9a78df; }
   text-decoration: none;
 }
 .settings-section-nav a:hover, .settings-section-nav a:focus-visible { background: var(--lav2); }
-.surface[id^="settings-"] { scroll-margin-top: 76px; }
+.surface[id^="settings-"] { scroll-margin-top: 112px; }
+@media (max-width: 900px) {
+  .settings-section-links { display: none; }
+  .settings-section-picker { display: block; width: 100%; min-height: 44px; font-size: 16px; }
+  .surface[id^="settings-"] { scroll-margin-top: 78px; }
+}
 .notice { margin: 0 0 15px; padding: 11px 14px; }
 .primary:hover { background: #573a9f; }
 .secondary:hover { background: #f5f0ff; border-color: #cbbbee; }
