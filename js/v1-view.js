@@ -5,6 +5,8 @@
   const C = window.PlanetCoach;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const card = (title, html) => `<section class="surface v1-card"><h2 class="section-title">${esc(title)}</h2>${html}</section>`;
+  const agentSetting = (id, title, html) =>
+    `<section class="agent-setting" aria-labelledby="${id}"><h3 id="${id}">${esc(title)}</h3>${html}</section>`;
   const btn = (action, label, value = '', primary = false) => `<button type="button" class="${primary ? 'primary' : 'secondary'} small" data-v1="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
   const input = (name, text, value = '', attrs = '') => `<label>${esc(text)}<input class="field" name="${name}" value="${esc(value)}" ${attrs}></label>`;
   const when = (name, text, value) => input(name, text, value, 'type="time" required');
@@ -210,12 +212,12 @@
     }
     function settingsPage(v) {
       return card('账号与设置同步',`<div id="settings-sync-panel">${syncPanel()}</div>`) +
-        card('教练风格', `<div class="coach-style-options" role="radiogroup" aria-label="小星的教练风格">
+        card('智能体设定', agentSetting('agent-style','教练风格', `<div class="coach-style-options" role="radiogroup" aria-labelledby="agent-style">
           ${coachStyles.map(([value,label,description])=>`<label class="coach-style-choice">
             <input type="radio" name="coach-style" data-coach-style value="${value}" ${getState().settings.style===value?'checked':''}>
             <span><strong>${label}</strong><small>${description}</small></span>
           </label>`).join('')}</div>`) +
-        memorySettings(v) + coachGuideSettings() +
+        coachGuideSettings() + memorySettings(v)) +
         card('提醒与奖励音效', `<form data-v1-form="settings">
         <label>总音量 <output id="v1-volume-value">${Math.round(volumeScale(v.settings.volume)*100)}%</output>
         <input class="field" type="range" name="volume" min="0" max="200" step="5" value="${Math.round(volumeScale(v.settings.volume)*100)}" aria-label="总音量"></label>
@@ -413,15 +415,15 @@
     }
     function coachGuideSettings() {
       const key = coachGuideKey();
-      return card('个人教练指导', key ? `<form method="post" data-v1-form="coach-guide" data-guide-owner="${esc(key)}">
-        <label>长期指导原则<textarea class="field" name="guide" rows="5" maxlength="8000"
-          autocomplete="off" aria-describedby="coach-guide-note">${esc(readCoachGuide(key))}</textarea></label>
+      return agentSetting('agent-guide','长期指导原则', key ? `<form method="post" data-v1-form="coach-guide" data-guide-owner="${esc(key)}">
+        <textarea class="field" name="guide" rows="5" maxlength="8000"
+          autocomplete="off" aria-labelledby="agent-guide" aria-describedby="coach-guide-note">${esc(readCoachGuide(key))}</textarea>
         <p class="subtle" id="coach-guide-note">可粘贴一整份指导文档。内容保存在此浏览器下的当前账号中，在发送 AI 消息或生成 AI 复盘时随请求发给 DeepSeek。清空并保存可移除。</p>
-        <button class="secondary">保存个人教练指导</button></form>` :
-        '<p class="subtle">登录后可以保存这个账号的个人教练指导。</p>');
+        <button class="secondary">保存指导原则</button></form>` :
+        '<p class="subtle">登录后可为当前账号保存长期指导原则。</p>');
     }
     function memorySettings(v) {
-      return card('长期记忆', `<label><input type="checkbox" id="v1-memory-on" ${v.settings.memory ? 'checked' : ''}> 启用长期记忆检索</label>
+      return agentSetting('agent-memory','长期记忆', `<label><input type="checkbox" id="v1-memory-on" ${v.settings.memory ? 'checked' : ''}> 启用长期记忆检索</label>
         <p class="subtle">确认添加后保存，可随时编辑或删除。开启检索后，小星会在使用 AI 时参考相关记忆。</p>
         ${[...v.memory,{id:'',text:'',scene:'all'}].map(row=>`<form data-v1-form="memory" class="v1-memory-row">
           <input type="hidden" name="id" value="${esc(row.id)}">${input('text',row.id?'编辑记忆':'添加记忆',row.text,'required maxlength="320"'+(row.id?'':' aria-describedby="memory-examples"'))}
