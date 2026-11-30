@@ -418,6 +418,11 @@ test(page+' dictation uses the same microphone, fills the right field and never 
 test('coach styles are visible and task controls are on their own pages',()=>{
   const x=start('pm'),ui=mount(x.state,undefined,false);
   const settings=ui.markup('settings');
+  const nav=settings.match(/<nav class="settings-section-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const links=Array.from(nav.matchAll(/href="#([^"]+)"/g),match=>match[1]);
+  assert.deepEqual(links,['settings-account','settings-agent','settings-morning-quote','settings-quote-library',
+    'settings-sounds','settings-rewards','settings-model','settings-local']);
+  for (const id of links) assert.match(settings,new RegExp('<section[^>]*id="'+id+'" tabindex="-1"'));
   const order=['账号与设置同步','智能体设定','教练风格','长期指导原则','长期记忆','本周晨间语录','管理语录','提醒与奖励音效'].map(label=>settings.search(new RegExp('>'+label+'</h[23]>')));
   assert.ok(order.every((position,index)=>position>=0&&(!index||position>order[index-1])));
   assert.equal((settings.match(/data-coach-style/g)??[]).length,3);
@@ -436,7 +441,7 @@ test('coach styles are visible and task controls are on their own pages',()=>{
   assert.match(settings,/<details id="quote-library" class="reminder-details quote-library"><summary class="secondary small">语录库<\/summary>/);
   assert.doesNotMatch(ui.markup('review'),/查看长期记忆/);
   assert.ok(settings.indexOf('DeepSeek API Key')>=0);
-  assert.ok(settings.indexOf('DeepSeek API Key')<settings.indexOf('本地数据'));
+  assert.ok(settings.indexOf('DeepSeek API Key')<settings.indexOf('id="settings-local"'));
 });
 test('sound and reward settings save independently from separate cards',()=>{
   const x=start('pm'),ui=mount(x.state,undefined,false);

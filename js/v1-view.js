@@ -4,7 +4,7 @@
   const P = window.Planet;
   const C = window.PlanetCoach;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const card = (title, html) => `<section class="surface v1-card"><h2 class="section-title">${esc(title)}</h2>${html}</section>`;
+  const card = (title, html, id) => `<section class="surface v1-card"${id ? ` id="${esc(id)}" tabindex="-1"` : ''}><h2 class="section-title">${esc(title)}</h2>${html}</section>`;
   const agentSetting = (id, title, html) =>
     `<section class="agent-setting" aria-labelledby="${id}"><h3 id="${id}">${esc(title)}</h3>${html}</section>`;
   const btn = (action, label, value = '', primary = false) => `<button type="button" class="${primary ? 'primary' : 'secondary'} small" data-v1="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
@@ -211,15 +211,21 @@
         <div class="controls"><button class="primary">保存提醒</button>${btn('notify','授权浏览器通知')}</div></form>`);
     }
     function settingsPage(v) {
-      return card('账号与设置同步',`<div id="settings-sync-panel">${syncPanel()}</div>`) +
-        card('智能体设定', agentSetting('agent-style','教练风格', `<div class="coach-style-options" role="radiogroup" aria-labelledby="agent-style">
+      const links = [];
+      const settingCard = (key, title, html) => {
+        const id = 'settings-' + key;
+        links.push(`<a href="#${id}">${esc(title)}</a>`);
+        return card(title,html,id);
+      };
+      const sections = settingCard('account','账号与设置同步',`<div id="settings-sync-panel">${syncPanel()}</div>`) +
+        settingCard('agent','智能体设定', agentSetting('agent-style','教练风格', `<div class="coach-style-options" role="radiogroup" aria-labelledby="agent-style">
           ${coachStyles.map(([value,label,description])=>`<label class="coach-style-choice">
             <input type="radio" name="coach-style" data-coach-style value="${value}" ${getState().settings.style===value?'checked':''}>
             <span><strong>${label}</strong><small>${description}</small></span>
           </label>`).join('')}</div>`) +
         coachGuideSettings() + memorySettings(v)) +
-        morningQuoteSettings(v) +
-        card('提醒与奖励音效', `<form data-v1-form="settings">
+        morningQuoteSettings(v,settingCard) +
+        settingCard('sounds','提醒与奖励音效', `<form data-v1-form="settings">
         <label>总音量 <output id="v1-volume-value">${Math.round(volumeScale(v.settings.volume)*100)}%</output>
         <input class="field" type="range" name="volume" min="0" max="200" step="5" value="${Math.round(volumeScale(v.settings.volume)*100)}" aria-label="总音量"></label>
         <label><input type="checkbox" name="reminderSound" ${remindersAudible() ? 'checked' : ''}> 播放定时提醒提示音</label>
@@ -228,17 +234,18 @@
         <label><input type="checkbox" name="sound" ${v.settings.sound ? 'checked' : ''}> 播放任务完成奖励音</label>
         <div class="controls">${btn('soundDemo','试听撒星星音效','normal')}</div>
         <button class="primary">保存音效设置</button></form>`) +
-        card('积分与进阶条件', `<form data-v1-form="rewards">
+        settingCard('rewards','积分与进阶条件', `<form data-v1-form="rewards">
         <div class="cols">${Object.entries(levelName).map(([key,label]) => number(key,label,v.settings[key],1,1000)).join('')}</div>
         <button class="primary">保存积分与进阶条件</button></form>`) +
-        ((trial || api || publicModel) ? card('模型连接', `<p>${esc(modelStatus)}</p>${usingTrial() ? '<p class="subtle">当前使用试用额度，也可以连接自己的密钥。</p>' : ''}
+        ((trial || api || publicModel) ? settingCard('model','模型连接', `<p>${esc(modelStatus)}</p>${usingTrial() ? '<p class="subtle">当前使用试用额度，也可以连接自己的密钥。</p>' : ''}
           ${publicModel?.status().enabled ? btn('disconnectModel','断开个人 DeepSeek') : api && modelEnabled ? btn('connection','测试已配置模型') : ''}
           <form method="post" data-v1-form="deepseek" autocomplete="off"><label>DeepSeek API Key
           <input class="field" type="password" name="key" placeholder="sk-…" required maxlength="223" autocomplete="off" spellcheck="false"></label>
           <p class="subtle">${api ? '测试发送一条示例问题。密钥保存在本机服务的内存中，关闭服务后需要重新填写。' : '测试会向 DeepSeek 发送一条示例问题，并计入你自己的 DeepSeek 用量。密钥只在当前页面的内存中使用，刷新或关闭页面后需要重新填写。'}</p>
           <button class="primary">连接并测试 DeepSeek</button></form>`) : '') +
-        card('本地数据', `<div class="controls"><button type="button" class="secondary small" data-act="export">导出数据</button>
+        settingCard('local','本地数据', `<div class="controls"><button type="button" class="secondary small" data-act="export">导出数据</button>
           <button type="button" class="danger small" data-act="reset">清除本地数据</button></div>`);
+      return `<nav class="settings-section-nav" aria-label="设置板块">${links.join('')}</nav>${sections}`;
     }
     function reviewInput(v,kind,reviewDay,note) {
       const stats = kind === 'weekly' ? V.weekly(v,reviewDay) : null;
@@ -391,7 +398,7 @@
         ${reviewBlock('下周可试',`<p>${esc(report.suggested.join('；') || '先记录一次真实的中断和恢复过程。')}</p>`)}
         </div>`) + '</div>';
     }
-    function morningQuoteSettings(v) {
+    function morningQuoteSettings(v,settingCard) {
       const current = V.chooseQuote(v, date());
       const nextWeek = P.shiftDate(V.monday(date()),7);
       const all = [...V.catalog.quotes,...v.customQuotes];
@@ -399,9 +406,9 @@
       const quotePicker = (name,label,selected) => `<label>${label}<select class="field" name="${name}">
         <option value="">自动选择</option>${available.map(row=>`<option value="${esc(row.id)}" ${row.id===selected?'selected':''}>
         ${esc(row.theme + ' · ' + row.lines[0])}</option>`).join('')}</select></label>`;
-      return card('本周晨间语录', `<p class="subtle">每周一自动换一组，同一周随起床提醒发送这两句。收藏的语录会优先入选。</p>
+      return settingCard('morning-quote','本周晨间语录', `<p class="subtle">每周一自动换一组，同一周随起床提醒发送这两句。收藏的语录会优先入选。</p>
         ${current ? '<blockquote class="weekly-quote"><b>' + esc(current.theme) + '</b>' + current.lines.map(line=>'<p>' + esc(line) + '</p>').join('') + '</blockquote>' : '<p>目前没有可用语料</p>'}`) +
-        card('管理语录', `<form data-v1-form="quoteSchedule"><div class="cols">
+        settingCard('quote-library','管理语录', `<form data-v1-form="quoteSchedule"><div class="cols">
         ${quotePicker('thisWeek','本周使用',v.scheduledQuotes?.[V.monday(date())])}
         ${quotePicker('nextWeek','下周使用 · '+nextWeek,v.scheduledQuotes?.[nextWeek])}
         </div><button class="primary">保存语录安排</button></form>
