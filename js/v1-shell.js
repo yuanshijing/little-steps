@@ -131,7 +131,7 @@
     };
     return v1View.screen('schedule') + `<section class="surface" id="flexible-plan">
       <h2 class="section-title">灵活任务</h2>
-      <p class="subtle">这里安排你自己新增的任务，例如明天下午写报告或每周五整理资料。每项可单独设置日期、时间、重复频率和是否提醒，也能记录打卡结果。只在这里或上方创建一次同一件事，可避免重复提醒。</p>
+      <p class="subtle">上方的固定主动提醒适合起床、学习、晚饭等日常环节，设定时间后，小星会按该环节的流程询问进展。这里的灵活任务由你自己添加，比如明天吃午饭或每周五整理资料。每项可选日期、时间和重复频率，可按需开启提醒，也可以只记录和打卡。同一件事设置一次即可。</p>
       <div class="controls">${action('new-task','＋ 新增任务','', 'primary')}</div>
       ${editId?'<h3 class="plan-form-title">'+(editing?'编辑任务':'新增任务')+'</h3>'+form:''}
       <h3>任务与打卡</h3>
