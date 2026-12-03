@@ -314,7 +314,7 @@ test('scheduled email and website use identical opening copy for all eight remin
 });
 function mount(state,run,withModel=true,elements={},SpeechRecognition,navigator) {
   const listen={},events={};
-  const window={PlanetV1:V,Planet:P,PlanetCoach:C,PlanetDashboard:D,SpeechRecognition,navigator,addEventListener:(type,fn)=>events[type]=fn,
+  const window={PlanetV1:V,Planet:P,PlanetCoach:C,PlanetDashboard:D,SpeechRecognition,navigator,scrollBy(){},addEventListener:(type,fn)=>events[type]=fn,
     PlanetPublicDeepSeek:{status:()=>({enabled:withModel}),run},confirm:()=>false};
   const document={addEventListener:(type,fn)=>(listen[type]??=[]).push(fn),getElementById:id=>elements[id]??null,querySelector:()=>null};
   const FormData=class {constructor(form){return Object.entries(form.values??{});}};
@@ -497,7 +497,7 @@ test('chat height adjusts in place and a message is copied through its hidden me
   V.message(x.v,message,'you');
   const ui=mount(x.state,undefined,false,{'v1-chat':chat},undefined,{clipboard:{async writeText(text){copied.push(text);}}});
   assert.match(ui.markup(),/class="bubble-copy-menu" hidden><button[^>]+data-v1="copyMessage"/);
-  ui.dispatch('input',{target:{id:'chat-height',value:'520'}});
+  ui.dispatch('input',{target:{id:'chat-height',value:'520',getBoundingClientRect:()=>({top:400})}});
   assert.equal(chat.style.height,'520px');
   assert.equal(chat.scrollTop,chat.scrollHeight);
   assert.match(ui.markup(),/id="v1-chat"[^>]+style="height:520px"/);
@@ -529,7 +529,7 @@ test('task actions appear after the composer and above the return button and too
   const markup=ui.markup();
   assert.match(markup,/chat-message-actions[^\n]*data-v1="open"[^\n]*回到正轨/);
   assert.equal((markup.match(/>回到正轨<\/button>/g)??[]).length,1);
-  assert.match(markup,/<\/div>\s*<form data-v1-form="chat"><label>和小星聊聊/);
+  assert.match(markup,/<\/div>\s*<label class="chat-height-control">[^<]*<input[^>]*id="chat-height"[^>]*><\/label>\s*<form data-v1-form="chat"><label>和小星聊聊/);
   const log=markup.slice(markup.indexOf('id="v1-chat"'),markup.indexOf('data-v1-form="chat"'));
   assert.match(log,/class="bubble ai"/);
   assert.doesNotMatch(log,/data-v1="choice"/);
