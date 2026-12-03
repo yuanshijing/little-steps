@@ -319,7 +319,7 @@ function mount(state,run,withModel=true,elements={},SpeechRecognition,navigator)
   const document={addEventListener:(type,fn)=>(listen[type]??=[]).push(fn),getElementById:id=>elements[id]??null,querySelector:()=>null};
   const FormData=class {constructor(form){return Object.entries(form.values??{});}};
   const toasts=[];
-  runInNewContext(readFileSync('js/v1-view.js','utf8'),{window,document,FormData,location:{protocol:'https:',hostname:'example.org'}});
+  runInNewContext(readFileSync('js/v1-view.js','utf8'),{window,document,FormData,setTimeout,clearTimeout,location:{protocol:'https:',hostname:'example.org'}});
   const api=window.PlanetV1View.mount({state:()=>state,page:()=> 'v1',save(){},render(){},go(){},syncPanel:()=>'',toast(message){toasts.push(message);}});
   events['planet-trial']({detail:{ready:false}});
   const dispatch=(type,event)=>listen[type].forEach(fn=>fn({...event,type}));
@@ -489,6 +489,32 @@ test('each user bubble shows its saved timestamp when available',()=>{
   const html=mount(x.state,undefined,false).markup();
   assert.ok(html.includes(`<time class="bubble-timestamp" datetime="${sentAt.toISOString()}">2025/10/11 08:09</time></span>有发送时间的消息`));
   assert.match(html,/<span class="bubble-speaker">我<\/span>缺少发送时间的消息/);
+});
+test('chat height adjusts in place and a message is copied through its hidden menu',async()=>{
+  const x=start('pm'), copied=[];
+  const chat={scrollHeight:700,clientHeight:360,scrollTop:340,style:{}};
+  const message='第一行\n第二行';
+  V.message(x.v,message,'you');
+  const ui=mount(x.state,undefined,false,{'v1-chat':chat},undefined,{clipboard:{async writeText(text){copied.push(text);}}});
+  assert.match(ui.markup(),/class="bubble-copy-menu" hidden><button[^>]+data-v1="copyMessage"/);
+  ui.dispatch('input',{target:{id:'chat-height',value:'520'}});
+  assert.equal(chat.style.height,'520px');
+  assert.equal(chat.scrollTop,chat.scrollHeight);
+  assert.match(ui.markup(),/id="v1-chat"[^>]+style="height:520px"/);
+  const bubble={isConnected:true};
+  const menu={hidden:true,parentElement:bubble,contains:()=>false};
+  bubble.querySelector=()=>menu;
+  const press={target:{closest:selector=>selector==='[data-chat-message]'?bubble:null},
+    pointerType:'touch',isPrimary:true,pointerId:1,clientX:20,clientY:30};
+  ui.dispatch('pointerdown',press);
+  await new Promise(resolve=>setTimeout(resolve,530));
+  assert.equal(menu.hidden,false);
+  ui.dispatch('pointerup',press);
+  ui.click('copyMessage',String(x.v.messages.length-1));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(menu.hidden,true);
+  assert.deepEqual(copied,[message]);
+  assert.equal(ui.toasts.at(-1),'消息已复制');
 });
 test('task actions appear after the composer and above the return button and tools',()=>{
   const chat={scrollHeight:420,scrollIntoView(){this.revealed=true;}};

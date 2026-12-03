@@ -15,7 +15,7 @@
   const messageDate = new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
-  function messageBubble(row) {
+  function messageBubble(row,index) {
     const own = row.role === 'you';
     const sentAt = Number.isFinite(row.at) ? new Date(row.at) : null;
     const validTime = sentAt && Number.isFinite(sentAt.getTime());
@@ -24,7 +24,9 @@
     const source = Object.hasOwn(messageSources, row.source)
       ? ' · ' + messageSources[row.source] + (validTime ? ' · ' + sentAt.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '')
       : '';
-    return `<div class="bubble ${own ? 'you' : 'ai'}"><span class="bubble-speaker">${own ? '我' : '小星' + source}${timestamp}</span>${esc(row.text)}</div>`;
+    return `<div class="bubble ${own ? 'you' : 'ai'}" data-chat-message tabindex="0" aria-keyshortcuts="Shift+F10">` +
+      `<span class="bubble-speaker">${own ? '我' : '小星' + source}${timestamp}</span>${esc(row.text)}` +
+      `<div class="bubble-copy-menu" hidden>${btn('copyMessage','复制',index)}</div></div>`;
   }
   const values = { wake: '已醒未离床', rise: '坐起尚未站立', wash: '洗漱', start: '准备开始',
     switch: '活动切换', returning: '偏航回归', bedtime: '睡前收尾', unanswered: '未回复' };
@@ -51,6 +53,63 @@
     const speechFeedback=new Map();
     const keyboardFallbacks=new Set();
     const device=window.navigator;
+    const heightKey='little-steps.chat-height';
+    const defaultHeight=window.matchMedia?.('(max-width: 760px)').matches ? 310 : 360;
+    let chatHeight=defaultHeight, pressedMessage, copyMenu;
+    try { chatHeight=P.bounded(window.localStorage?.getItem(heightKey),200,1000,defaultHeight); }
+    catch { /* Keep the default when storage is unavailable. */ }
+    function cancelMessagePress() {
+      if (!pressedMessage) return;
+      clearTimeout(pressedMessage.timer);
+      pressedMessage=undefined;
+    }
+    function closeCopyMenu() {
+      if (copyMenu) copyMenu.hidden=true;
+      copyMenu=undefined;
+    }
+    function openCopyMenu(bubble, focus=false) {
+      const next=bubble.querySelector('.bubble-copy-menu');
+      if (!next) return;
+      closeCopyMenu();
+      copyMenu=next;
+      copyMenu.hidden=false;
+      if (focus) copyMenu.querySelector('button').focus();
+    }
+    document.addEventListener('pointerdown',e=>{
+      if (copyMenu && !copyMenu.parentElement.contains(e.target)) closeCopyMenu();
+      if (e.pointerType!=='touch' || !e.isPrimary || e.target.closest('.bubble-copy-menu')) return;
+      const bubble=e.target.closest('[data-chat-message]');
+      if (!bubble) return;
+      cancelMessagePress();
+      pressedMessage={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+        pressedMessage=undefined;
+        if (bubble.isConnected) openCopyMenu(bubble);
+      },500)};
+    });
+    document.addEventListener('pointermove',e=>{
+      if (pressedMessage && pressedMessage.id===e.pointerId &&
+        Math.hypot(e.clientX-pressedMessage.x,e.clientY-pressedMessage.y)>12) cancelMessagePress();
+    });
+    const finishMessagePress=e=>{if (pressedMessage?.id===e.pointerId) cancelMessagePress();};
+    document.addEventListener('pointerup',finishMessagePress);
+    document.addEventListener('pointercancel',finishMessagePress);
+    document.addEventListener('contextmenu',e=>{
+      const bubble=e.target.closest('[data-chat-message]');
+      if (!bubble) return;
+      e.preventDefault();
+      cancelMessagePress();
+      openCopyMenu(bubble);
+    });
+    document.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && copyMenu) {
+        if (copyMenu.contains(document.activeElement)) copyMenu.parentElement.focus();
+        closeCopyMenu();
+      }
+      if (e.shiftKey && e.key==='F10' && e.target.matches?.('[data-chat-message]')) {
+        e.preventDefault();
+        openCopyMenu(e.target,true);
+      }
+    });
     const mobileDictation=device?.userAgentData?.mobile===true ||
       /Android|iPhone|iPad|iPod/i.test(device?.userAgent??'') ||
       (device?.platform==='MacIntel' && device.maxTouchPoints>1);
@@ -162,7 +221,8 @@
         ${row.pending ? btn('dismissReview',row.kind==='daily'?'今晚跳过':'稍后再看',key) : ''}${btn('openReview','查看复盘总结',key)}</div></div>`;
       return card('消息', `<p class="subtle">${esc(modelStatus)}${paused ? ' · 监督已暂停' : ''}</p>
         <p id="chat-usage" class="chat-usage">${usageLabel()}</p>
-        <div id="v1-chat" class="chatbox" aria-live="polite">${v.messages.map(messageBubble).join('') || '<p class="subtle">小星会在设定时间主动发消息。你也可以随时主动发消息或求助。</p>'}
+        <label class="chat-height-control">对话框高度 <input type="range" id="chat-height" min="200" max="1000" step="10" value="${chatHeight}" aria-controls="v1-chat"></label>
+        <div id="v1-chat" class="chatbox" aria-live="polite" style="height:${chatHeight}px">${v.messages.map(messageBubble).join('') || '<p class="subtle">小星会在设定时间主动发消息。你也可以随时主动发消息或求助。</p>'}
         ${reviewPrompts.filter(([,row])=>row.kind==='weekly').map(reviewCard).join('')}
         </div>
         <form data-v1-form="chat"><label>${writingReview?'填写本次复盘反馈':'和小星聊聊'}<textarea id="v1-input" class="field" name="message" rows="2" maxlength="500" required></textarea></label>
@@ -858,6 +918,15 @@
       if (!b) return;
       const {v1: name,value} = b.dataset, v = vNow(), state = getState();
       try {
+        if (name === 'copyMessage') {
+          const text=v.messages[value]?.text;
+          if (typeof text!=='string') return;
+          if (copyMenu?.contains(document.activeElement)) copyMenu.parentElement.focus();
+          closeCopyMenu();
+          if (!device?.clipboard?.writeText) return toast('当前浏览器无法复制到剪贴板。');
+          void device.clipboard.writeText(text).then(()=>toast('消息已复制'),()=>toast('复制失败，请重试。'));
+          return;
+        }
         if (name === 'tab') return selectTab(value);
         if (name === 'removeReminder') return removeReminderRow(b);
         if (name === 'reminderTimeSort') {
@@ -1013,6 +1082,11 @@
     });
     document.addEventListener('change', e => {
       const el=e.target;
+      if (el.id==='chat-height') {
+        try { window.localStorage?.setItem(heightKey,String(chatHeight)); }
+        catch { /* The new height still applies until the page is reloaded. */ }
+        return;
+      }
       if (el.matches('[data-settings-jump]')) {
         const section=document.getElementById(el.value);
         if (section) {
@@ -1038,6 +1112,15 @@
       if (el.matches('[data-v1-quote]')) {v.preferences[el.dataset.v1Quote]=el.value;paint();}
     });
     document.addEventListener('input',e=>{
+      if (e.target.id==='chat-height') {
+        const chat=document.getElementById('v1-chat');
+        if (!chat) return;
+        const atBottom=chat.scrollHeight-chat.clientHeight-chat.scrollTop<=32;
+        chatHeight=P.bounded(e.target.value,200,1000,chatHeight);
+        chat.style.height=chatHeight+'px';
+        if (atBottom) chat.scrollTop=chat.scrollHeight;
+        return;
+      }
       if (e.target.name !== 'volume' || e.target.form?.dataset.v1Form !== 'settings') return;
       document.getElementById('v1-volume-value').textContent = e.target.value + '%';
     });

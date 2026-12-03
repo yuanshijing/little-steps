@@ -108,6 +108,14 @@ button:focus-visible { outline-color: #9a78df; }
 .bubble-timestamp { margin-inline-start: 0.6em; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .chat-usage { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .v1-card .bubble { line-height: 1.65; padding: 12px 15px; }
+.v1-card .chat-height-control { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.chat-height-control input { width: min(180px, 55%); min-height: 30px; accent-color: var(--lav); }
+.chatbox [data-chat-message] { position: relative; -webkit-touch-callout: none; }
+.bubble-copy-menu { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; z-index: 1; padding: 3px; border-radius: 10px; background: #fff; box-shadow: 0 3px 12px #25173833; }
+.bubble-copy-menu button { min-height: 38px; white-space: nowrap; }
+@media (hover: none) and (pointer: coarse) {
+  .chatbox [data-chat-message] { -webkit-user-select: none; user-select: none; }
+}
 .chat-choices { display: grid; gap: 9px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #f4f0ff; }
 .chat-choices p { margin: 0; overflow-wrap: anywhere; }
 .chat-choices summary { cursor: pointer; }
