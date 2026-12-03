@@ -221,10 +221,10 @@
         ${row.pending ? btn('dismissReview',row.kind==='daily'?'今晚跳过':'稍后再看',key) : ''}${btn('openReview','查看复盘总结',key)}</div></div>`;
       return card('消息', `<p class="subtle">${esc(modelStatus)}${paused ? ' · 监督已暂停' : ''}</p>
         <p id="chat-usage" class="chat-usage">${usageLabel()}</p>
-        <label class="chat-height-control">对话框高度 <input type="range" id="chat-height" min="200" max="1000" step="10" value="${chatHeight}" aria-controls="v1-chat"></label>
         <div id="v1-chat" class="chatbox" aria-live="polite" style="height:${chatHeight}px">${v.messages.map(messageBubble).join('') || '<p class="subtle">小星会在设定时间主动发消息。你也可以随时主动发消息或求助。</p>'}
         ${reviewPrompts.filter(([,row])=>row.kind==='weekly').map(reviewCard).join('')}
         </div>
+        <label class="chat-height-control">对话框高度 <input type="range" id="chat-height" min="200" max="1000" step="10" value="${chatHeight}" aria-controls="v1-chat"></label>
         <form data-v1-form="chat"><label>${writingReview?'填写本次复盘反馈':'和小星聊聊'}<textarea id="v1-input" class="field" name="message" rows="2" maxlength="500" required></textarea></label>
         <div class="controls"><button type="submit" class="primary" ${!writingReview&&(!modelEnabled||modelSending)?'disabled':''}>发送</button>${voiceButton('v1-input')}</div></form>
         <p class="subtle">${writingReview?'发送后记入本次复盘。':modelEnabled?'输入消息会用到 DeepSeek 和相关对话、计划及允许检索的记忆。快捷选项不消耗 Token。':'连接 DeepSeek 后可发送消息，也可以直接点选状态。'}</p>
@@ -1115,10 +1115,13 @@
       if (e.target.id==='chat-height') {
         const chat=document.getElementById('v1-chat');
         if (!chat) return;
+        const slider=e.target;
+        const sliderTop=slider.getBoundingClientRect().top;
         const atBottom=chat.scrollHeight-chat.clientHeight-chat.scrollTop<=32;
-        chatHeight=P.bounded(e.target.value,200,1000,chatHeight);
+        chatHeight=P.bounded(slider.value,200,1000,chatHeight);
         chat.style.height=chatHeight+'px';
         if (atBottom) chat.scrollTop=chat.scrollHeight;
+        window.scrollBy(0,slider.getBoundingClientRect().top-sliderTop);
         return;
       }
       if (e.target.name !== 'volume' || e.target.form?.dataset.v1Form !== 'settings') return;
